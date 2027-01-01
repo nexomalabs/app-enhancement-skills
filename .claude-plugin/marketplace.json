@@ -1,0 +1,8 @@
+{
+  "name": "app-enhancement-skills",
+  "description": "Skills for improving, testing and measuring an existing app.",
+  "owner": { "name": "app-enhancement-skills maintainers" },
+  "plugins": [
+    { "name": "app-enhancement", "source": "./", "description": "Work branch, app testing, performance report and change report, and the flow that ties them together." }
+  ]
+}

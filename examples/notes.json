@@ -1,0 +1,48 @@
+{
+  "example": true,
+  "title": "Change report: Example Notes app",
+  "summary": "The list of notes opens faster and scrolls smoothly, and the Save button is now easy to see.",
+  "for_users": [
+    "The notes appear about a second earlier.",
+    "The list no longer stutters with many pictures.",
+    "Save is a real button now, not only a word."
+  ],
+  "tested": [
+    {
+      "what": "Automatic tests",
+      "result": "Passed: 3 of 3"
+    },
+    {
+      "what": "Normal and largest text, small and large phone",
+      "result": "Passed"
+    },
+    {
+      "what": "No network",
+      "result": "Passed: notes open and save"
+    }
+  ],
+  "not_tested": [
+    "Updating from versions older than 1.2",
+    "Tablets"
+  ],
+  "findings": {
+    "Dependencies changed": "Wanted: image-cache 3 can make small pictures"
+  },
+  "commits": {
+    "cd892b3b1": {
+      "subject": "Show the first 20 notes at once, and load the rest when needed",
+      "why": "All notes were prepared before the first one was shown. Now the first 20 come at once.",
+      "check": "Open the app with 500 notes, and scroll to the end."
+    },
+    "859bb40ff": {
+      "subject": "Keep pictures in the size the screen needs",
+      "why": "Full pictures were drawn in a small space, and that made scrolling stutter.",
+      "check": "Scroll quickly through notes with pictures."
+    },
+    "e646f3d27": {
+      "subject": "Show a clear Save button in the note",
+      "why": "People did not see that the word Save could be tapped.",
+      "check": "Open a note at the largest text size: the button must be whole."
+    }
+  }
+}

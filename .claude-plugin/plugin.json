@@ -1,0 +1,7 @@
+{
+  "name": "app-enhancement",
+  "description": "Improve an existing app step by step: work on a branch of its own, test it the way people use it, and prove the result with a performance report and a change report.",
+  "version": "1.0.0",
+  "author": { "name": "app-enhancement-skills maintainers" },
+  "keywords": ["testing", "performance", "mobile", "react-native", "expo", "web", "report"]
+}

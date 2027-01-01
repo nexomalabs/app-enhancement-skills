@@ -1,0 +1,166 @@
+{
+  "example": true,
+  "title": "Performance report: Example Notes app",
+  "app": "Example Notes 1.4 (made up)",
+  "device": "One mid-range phone, the same one for both sides",
+  "build": "Release build, installed fresh",
+  "data_set": "500 notes, 40 of them with pictures",
+  "before_label": "1.3 (main)",
+  "after_label": "1.4 (enhance/faster-start)",
+  "method": "Screen film at 60 pictures a second, 5 runs each; the first run does not count",
+  "summary": "The app opens in about half the time, and the list answers faster. Saving a note did not clearly change. The download got a little bigger, because of the new icons.",
+  "metrics": [
+    {
+      "name": "Cold start to the first note",
+      "group": "Start",
+      "unit": "ms",
+      "better": "lower",
+      "budget": 1000,
+      "before": [
+        1840,
+        1795,
+        1910,
+        1822,
+        1868
+      ],
+      "after": [
+        905,
+        940,
+        890,
+        921,
+        933
+      ],
+      "note": "From the tap on the icon until the list can be read."
+    },
+    {
+      "name": "Back from the background",
+      "group": "Start",
+      "unit": "ms",
+      "better": "lower",
+      "before": [
+        310,
+        295,
+        322,
+        301,
+        318
+      ],
+      "after": [
+        180,
+        172,
+        191,
+        176,
+        185
+      ]
+    },
+    {
+      "name": "Open a note",
+      "group": "Screens",
+      "unit": "ms",
+      "better": "lower",
+      "budget": 200,
+      "before": [
+        420,
+        395,
+        441,
+        410,
+        433
+      ],
+      "after": [
+        233,
+        241,
+        229,
+        250,
+        238
+      ]
+    },
+    {
+      "name": "Save a note",
+      "group": "Screens",
+      "unit": "ms",
+      "better": "lower",
+      "before": [
+        96,
+        120,
+        88,
+        131,
+        104
+      ],
+      "after": [
+        91,
+        99,
+        117,
+        86,
+        108
+      ]
+    },
+    {
+      "name": "Scrolling the list",
+      "group": "Screens",
+      "unit": "fps",
+      "better": "higher",
+      "budget": 58,
+      "before": [
+        44,
+        47,
+        43,
+        46,
+        45
+      ],
+      "after": [
+        59,
+        58,
+        60,
+        59,
+        60
+      ]
+    },
+    {
+      "name": "Memory with 500 notes",
+      "group": "Memory and size",
+      "unit": "MB",
+      "better": "lower",
+      "before": [
+        212,
+        220,
+        215
+      ],
+      "after": [
+        164,
+        171,
+        166
+      ]
+    },
+    {
+      "name": "Download size",
+      "group": "Memory and size",
+      "unit": "MB",
+      "better": "lower",
+      "exact": true,
+      "before": [
+        24.1
+      ],
+      "after": [
+        25.3
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "what": "The list loads 20 notes first, and the rest when needed",
+      "effect": "most of the gain at the start and in memory"
+    },
+    {
+      "what": "Pictures are kept in the size the screen needs",
+      "effect": "smooth scrolling"
+    }
+  ],
+  "next": [
+    "Opening a note is still over its limit of 200 ms: the text is prepared twice.",
+    "Make the new icons smaller."
+  ],
+  "not_measured": [
+    "Older phones",
+    "Battery use",
+    "A slow network"
+  ]
+}
