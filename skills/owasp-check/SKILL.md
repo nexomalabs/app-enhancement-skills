@@ -75,7 +75,7 @@ A search result is only a place to look. For each one:
 3. If it is safe and possible, show it on the local copy: for example, sign in as test user A and ask for the record of test user B.
 4. Keep it as **confirmed** if you followed the whole way or showed it. Otherwise call it **suspected**, and say what is missing. Drop it if something stops it.
 
-Then look for the same mistake elsewhere.
+Then look for the same mistake elsewhere. In a phone app, ask it again for the other system: what shows on the Android lock screen through a notification may show on the iPhone through a widget.
 
 Rate by what really can happen in this app:
 

@@ -21,6 +21,16 @@ You say *"Enhance this app"*. Claude makes a branch of its own, uses and measure
 
 You can use each one alone.
 
+## Used on a real app
+
+The skills are used on a real phone app, built with Expo / React Native for iPhone and Android:
+
+- **Enhancing**: the work to make the app start faster runs on a branch of its own, made by **new-branch**.
+- **Security**: **owasp-check** went through the OWASP Top 10:2025 and the Mobile Top 10, and searched the whole git history for keys. It found real problems, none rated above low. We then checked the main claim of each finding again. None was a false alarm, but one was incomplete: it named Android and missed the iPhone.
+- **What we learned went back into the skills**: each finding is now checked for both systems, "delete my data" is checked in full, and the search for keys is faster.
+
+Not tried yet: **owasp-check** on a web app, on an app with a server and accounts, or on an app that uses AI.
+
 ## What you need
 
 - Claude Code, git, and Python 3.9 or newer. The scripts need no other Python packages.
@@ -30,26 +40,58 @@ You can use each one alone.
 
 ## Install
 
-### As a plugin
+There are three ways. Use only one of them in a project, because otherwise you see each skill twice.
 
-**In the terminal**, start `claude` and type these two lines, one after the other.
+### In VS Code
+
+The Claude Code panel does not take long `/plugin ...` commands. If you see *"This command didn't run"*, use the window instead:
+
+1. Type only `/plugin` in the Claude Code panel and press Enter. The window **Manage Plugins** opens.
+2. Open the tab **Marketplaces**, type `nexomalabs/app-enhancement-skills` into the field, and click **Add**. `app-enhancement-skills` appears in the list below:
+
+   ![The window Manage Plugins with the tab Marketplaces open. The field contains nexomalabs/app-enhancement-skills, with the button Add beside it. Below is the entry app-enhancement-skills, with a round arrow and a bin.](examples/install/marketplaces.png)
+
+3. Open the tab **Plugins**, find `app-enhancement` and **install** it. Do not stop after step 2: adding the marketplace only tells Claude Code where to look, and installs nothing.
+4. You can install it for one project or for yourself in all projects. If you choose one project, the skills are missing in your other projects.
+5. Start a **new chat**. A chat that was already open may not know the new skills.
+
+### In the terminal
+
+Start `claude` in the folder of your app, and type these two lines, one after the other:
 
 ```
 /plugin marketplace add nexomalabs/app-enhancement-skills
 /plugin install app-enhancement@app-enhancement-skills
 ```
 
-**In VS Code**, the panel does not take these long commands. Use the window instead:
+Then start a new chat.
 
-1. Type only `/plugin` in the Claude Code panel and press Enter. The window **Manage Plugins** opens.
-2. Open the tab **Marketplaces**.
-3. Type `nexomalabs/app-enhancement-skills` into the field and click **Add**. `app-enhancement-skills` then appears in the list below.
-4. Open the tab **Plugins**, find `app-enhancement` and install it.
-5. Start a new chat, so that the skills are loaded.
+### Check that it works
 
-To get a newer version later, click the round arrow beside `app-enhancement-skills` in the tab **Marketplaces**. The bin removes the marketplace.
+Type `/app-enhancement:` in a new chat. The six skills should be offered:
 
-The skills are then called `/app-enhancement:enhance-app`, `/app-enhancement:test-app` and so on.
+| Type | To |
+| --- | --- |
+| `/app-enhancement:enhance-app` | improve the whole app |
+| `/app-enhancement:new-branch` | start on a branch of its own |
+| `/app-enhancement:test-app` | test the app like a person |
+| `/app-enhancement:owasp-check` | check the security |
+| `/app-enhancement:performance-report` | measure the speed |
+| `/app-enhancement:change-report` | explain what changed |
+
+### If a skill is missing
+
+| What you see | What to do |
+| --- | --- |
+| "This command didn't run" | You are in VS Code. Type only `/plugin`, and use the window. |
+| The marketplace is in the list, but there are no skills | The plugin is not installed yet. Do step 3. |
+| It works in one project, but not in another | It was installed for one project. Install it in the other one too, or for yourself in all projects. |
+| Only some of the skills, for example no `owasp-check` | You have an old version. Update it, as described below. |
+| Installed, but this chat does not know it | Start a new chat. |
+
+### Update or remove
+
+In the tab **Marketplaces**, click the round arrow beside `app-enhancement-skills` to get the newest list. Then look in the tab **Plugins** whether `app-enhancement` has the new version, and start a new chat. The bin removes the marketplace.
 
 ### Or copy the folders
 
@@ -191,6 +233,10 @@ The hook sees Claude's editing tools. It does not see files that are changed by 
 
 **Changes.** Start with "Check before merging". Those warnings come from a simple search: they can be harmless, and the search cannot find everything. Then read "Not tested".
 
+![Example of a change report: what people will notice, what to check before merging, what was tested and what was not, and each commit explained](examples/change-report.png)
+
+*An example from a made-up project.*
+
 The reports are ordinary files on your computer. They load nothing from the internet. They contain file names and commit titles from your project, so look through them before you publish them.
 
 **Security.** Start with "Result", then the findings, worst first. *Confirmed* means that the way to the hole was followed in the code or shown on a local copy; *suspected* means that somebody must still look. *Nothing found* does not mean safe. The report explains how to attack your app, so keep it private until the holes are closed.
@@ -217,11 +263,19 @@ Each script explains itself with `--help`. `performance_report.py --fail-on-wors
 - The mobile steps come from work on a real Expo / React Native app. The steps for web and other kinds of apps are general guidance, and have been used less.
 - A simulator shows whether something changed, but not how fast a real phone is.
 - The skills lower the chance of mistakes, but do not remove it. Read the changes before you merge them.
-- The OWASP check is new, and has not been tried on a real app yet.
+- The OWASP check is new, and has been used on one real app so far (see [Used on a real app](#used-on-a-real-app)).
 - It is a careful reading by Claude, not a certificate or a professional penetration test. It can miss things and be wrong, and the search knows only common kinds of keys. Finding nothing is not proof.
 - A full run takes time and uses your Claude plan. For a first try, ask for one thing, such as "test the start of the app".
 
 ## What is new
+
+### 1.1.1
+
+- Used on a real phone app, and improved with what we learned there.
+- **owasp-check** looks at each finding on both Android and iPhone, and checks whether "delete my data" removes everything.
+- `find_secrets.py` is faster, and says how many different values it found.
+- A longer install guide, with the steps for VS Code and help when a skill is missing.
+- A picture of the change report.
 
 ### 1.1.0
 
@@ -240,7 +294,7 @@ Each script explains itself with `--help`. `performance_report.py --fail-on-wors
 ```
 .claude-plugin/     makes the repository installable as a plugin
 skills/             the six skills, with their scripts and reference lists
-examples/           example reports of a made-up app, and the files they were made from
+examples/           example reports of a made-up app, the files they were made from, and the pictures of the install guide
 tests/              automatic tests for the scripts
 ```
 

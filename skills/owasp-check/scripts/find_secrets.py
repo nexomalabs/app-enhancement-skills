@@ -45,16 +45,25 @@ GENERIC = ("password in an address", "password or secret")
 # Not a value, but a place to put one. Used for the two general kinds only.
 DUMMY = re.compile(r"(?i)example|your[_-]|changeme|change-me|placeholder|dummy|x{4}|\*{3}|\.{3}|^[<{$%]|\$\{|\{\{|process\.env|^(?:pass(?:word)?|secret|postgres|root|user)$")
 # Each kind above needs one of these, in small letters. Most lines have none, and are skipped quickly.
-HINTS = ("private", "akia", "asia", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "glpat-", "npm_", "xox", "hooks.slack", "k_live_", "k_test_",
-         "whsec_", "sk-", "sg.", "aiza", "eyj", "://", "passw", "secret", "api", "token")
+HINTS = (b"private", b"akia", b"asia", b"ghp_", b"gho_", b"ghu_", b"ghs_", b"ghr_", b"github_pat_", b"glpat-", b"npm_", b"xox", b"hooks.slack", b"k_live_", b"k_test_",
+         b"whsec_", b"sk-", b"sg.", b"aiza", b"eyj", b"://", b"passw", b"secret", b"api", b"token")
 AWS_SAMPLE = "AKIAIOSFODNN7" + "EXAMPLE"  # from Amazon's own documentation
+
+
+def worth_reading(data):
+    """Where the lines begin that contain a hint. Searching a whole block at once is much faster than line by line."""
+    low, starts = data.lower(), set()
+    for hint in HINTS:
+        at = low.find(hint)
+        while at >= 0:
+            starts.add(low.rfind(b"\n", 0, at) + 1)
+            end = low.find(b"\n", at)
+            at = low.find(hint, end) if end >= 0 else -1
+    return starts
 
 
 def secrets(text, locked):
     """Yields (kind, value). The value is only for comparing, and is never printed."""
-    low = text.lower()
-    if not any(h in low for h in HINTS):
-        return
     for kind, rx in KINDS:
         if locked and kind in GENERIC:
             continue
@@ -93,14 +102,27 @@ def in_files(root):
             yield path, 0, "file that often holds secrets", path
         try:
             with open(full, "rb") as f:
-                if b"\0" in f.read(8000):
-                    continue
-                f.seek(0)
-                for n, line in enumerate(f, 1):
-                    for kind, value in secrets(line.decode("utf-8", "replace").rstrip("\r\n"), LOCK.search(path)):
-                        yield path, n, kind, value
+                data = f.read()
         except OSError as e:
             stop(f"Could not read {path}: {e.strerror}")
+        if b"\0" in data[:8000]:
+            continue
+        n, last, locked = 1, 0, LOCK.search(path)
+        for start in sorted(worth_reading(data)):
+            n, last = n + data.count(b"\n", last, start), start
+            end = data.find(b"\n", start)
+            for kind, value in secrets(data[start:end if end >= 0 else None].decode("utf-8", "replace").rstrip("\r"), locked):
+                yield path, n, kind, value
+
+
+def lines_of(stream):
+    """Yields (line, worth reading) from a long stream, block by block."""
+    while block := stream.read(1 << 22):
+        block += stream.readline()
+        starts, at = worth_reading(block), 0
+        for line in block.split(b"\n"):
+            yield line, at in starts
+            at += len(line) + 1
 
 
 def in_history(root):
@@ -111,22 +133,22 @@ def in_history(root):
          "--src-prefix=a/", "--dst-prefix=b/", "--format=commit %H"], cwd=root, stdout=subprocess.PIPE)
     commit = path = ""
     locked, n, minus, plus = None, 0, 0, 0
-    for raw in p.stdout:
-        line = raw.decode("utf-8", "replace").rstrip("\r\n")
+    for raw, look in lines_of(p.stdout):
         # Inside a block, the counts decide what a line is: its text can look like a header.
-        if minus and line.startswith("-"):
+        if minus and raw.startswith(b"-"):
             minus -= 1
-        elif plus and line.startswith("+"):
-            for kind, value in secrets(line[1:], locked):
-                yield path, n, kind, value, commit
+        elif plus and raw.startswith(b"+"):
+            if look:
+                for kind, value in secrets(raw[1:].decode("utf-8", "replace").rstrip("\r"), locked):
+                    yield path, n, kind, value, commit
             plus, n = plus - 1, n + 1
-        elif line.startswith("@@ "):
-            m = re.match(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
+        elif raw.startswith(b"@@ "):
+            m = re.match(rb"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", raw)
             minus, n, plus = int(m[1] or 1), int(m[2]), int(m[3] or 1)
-        elif line.startswith("commit "):
-            commit = line[7:]
-        elif line.startswith("diff --git "):
-            both = line[11:]  # the same path twice, as renames are off
+        elif raw.startswith(b"commit "):
+            commit = raw[7:].decode()
+        elif raw.startswith(b"diff --git "):
+            both = raw[11:].decode("utf-8", "replace")  # the same path twice, as renames are off
             path = both[len(both) // 2 + 1:].strip('"')[2:]
             locked = LOCK.search(path)
             if FILE.search(path):
@@ -163,7 +185,7 @@ def main():
     for key, n in now.items():
         found.setdefault(key, (n, "files" if a.no_history else "uncommitted"))
 
-    rows = {}
+    rows, values = {}, set()
     left_out = 0
     for (path, kind, value), (n, commit) in found.items():
         place = f"{path}{f':{n}' if n else ''}@{commit}"
@@ -172,12 +194,15 @@ def main():
             continue
         here = now.get((path, kind, value))
         state = "only in the history" if here is None else f"still there, line {here}" if here else "still there"
+        values.add((kind, value))
         rows[place, kind] = (here is None, bool(EXAMPLE.search(path)), place, kind, state)
     for _, example, place, kind, state in sorted(rows.values()):
         print(f"{place}  {kind}, {state}{', perhaps an example' if example else ''}")
 
     shallow = not a.no_history and git("rev-parse", "--is-shallow-repository") == "true"
     print(f"\n{len(rows)} place(s) to look at" + (f", {left_out} left out by --allow" if left_out else "") + ".")
+    if len(values) < len(rows):
+        print(f"The same value is in several places: there are only {len(values)} different ones.")
     if rows:
         print("A real key must be replaced at its service. Removing it from the code is not enough.")
     if shallow:

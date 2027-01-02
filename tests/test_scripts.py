@@ -239,6 +239,8 @@ class Secrets(Case):
         out = self.run_script(FINDER, code=1)
         self.assertIn("merge.txt:1@", out)
         self.assertEqual(out.count("side.txt"), 1)
+        self.write("copy.txt", FAKE_KEY)
+        self.assertIn("only 2 different", self.run_script(FINDER, code=1))
 
     def test_harmless_and_allowed(self):
         self.repo()
