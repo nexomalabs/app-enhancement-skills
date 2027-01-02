@@ -21,15 +21,15 @@ You say *"Enhance this app"*. Claude makes a branch of its own, uses and measure
 
 You can use each one alone.
 
-## Used on a real app
+## Tested on a real app
 
-The skills are used on a real phone app, built with Expo / React Native for iPhone and Android:
+These skills were tested on a real phone app, built with Expo / React Native for iPhone and Android, and the improvements were put into that app:
 
-- **Enhancing**: the work to make the app start faster runs on a branch of its own, made by **new-branch**.
-- **Security**: **owasp-check** went through the OWASP Top 10:2025 and the Mobile Top 10, and searched the whole git history for keys. It found real problems, none rated above low. We then checked the main claim of each finding again. None was a false alarm, but one was incomplete: it named Android and missed the iPhone.
-- **What we learned went back into the skills**: each finding is now checked for both systems, "delete my data" is checked in full, and the search for keys is faster.
+- **Enhanced**: the work was done on a branch of its own, and the changes were added to the app.
+- **Security checked**: **owasp-check** went through the OWASP Top 10:2025 and the Mobile Top 10, and searched the whole git history for keys. It found real problems, none rated above low, and they were fixed.
+- **Skills improved**: what we learned went back into the skills. For example, each finding is now checked for both iPhone and Android.
 
-Not tried yet: **owasp-check** on a web app, on an app with a server and accounts, or on an app that uses AI.
+The scripts also have their own automatic tests. The security check has not been used on a web app, an app with a server, or an app that uses AI yet. If you try it on one, please open an issue and tell us how it went.
 
 ## What you need
 
@@ -263,15 +263,14 @@ Each script explains itself with `--help`. `performance_report.py --fail-on-wors
 - The mobile steps come from work on a real Expo / React Native app. The steps for web and other kinds of apps are general guidance, and have been used less.
 - A simulator shows whether something changed, but not how fast a real phone is.
 - The skills lower the chance of mistakes, but do not remove it. Read the changes before you merge them.
-- The OWASP check is new, and has been used on one real app so far (see [Used on a real app](#used-on-a-real-app)).
-- It is a careful reading by Claude, not a certificate or a professional penetration test. It can miss things and be wrong, and the search knows only common kinds of keys. Finding nothing is not proof.
+- The OWASP check is a careful reading by Claude, not a certificate or a professional penetration test. It can miss things and be wrong, and the search knows only common kinds of keys. Finding nothing is not proof.
 - A full run takes time and uses your Claude plan. For a first try, ask for one thing, such as "test the start of the app".
 
 ## What is new
 
 ### 1.1.1
 
-- Used on a real phone app, and improved with what we learned there.
+- Tested on a real phone app, and improved with what we learned there.
 - **owasp-check** looks at each finding on both Android and iPhone, and checks whether "delete my data" removes everything.
 - `find_secrets.py` is faster, and says how many different values it found.
 - A longer install guide, with the steps for VS Code and help when a skill is missing.
