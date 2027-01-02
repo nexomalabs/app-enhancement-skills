@@ -28,6 +28,7 @@ Use the app first, then read the code. What you notice as a person ranks above w
 - Are errors swallowed silently somewhere?
 
 ## Safe and private
+For an app with a server, accounts, payments or personal data, use the `owasp-check` skill. For all others, at least:
 - Keys and passwords in the code or its history. Anything inside an app can be read by others.
 - Personal data in logs, links or analytics. Permissions that are not needed.
 - Packages with known holes: `npm audit`, or the tool of that language. Read what an update changes before you take it.

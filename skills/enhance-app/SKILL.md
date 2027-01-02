@@ -5,7 +5,7 @@ description: Improves an existing app from start to end - makes a work branch, t
 
 # Enhance an app
 
-The aim is an app that is better for the people who use it, with proof, and a history the user can follow and undo. Four other skills do the separate steps: `new-branch`, `test-app`, `performance-report` and `change-report`. Load each one when its step comes. If one is not installed, do the step by hand, following the same idea.
+The aim is an app that is better for the people who use it, with proof, and a history the user can follow and undo. Five other skills do the separate steps: `new-branch`, `test-app`, `owasp-check`, `performance-report` and `change-report`. Load each one when its step comes. If one is not installed, do the step by hand, following the same idea.
 
 If the user asks for one small thing, do that one thing: make a branch, fix it, test it, report it. The whole flow is for "make this app better".
 
@@ -22,6 +22,8 @@ Use `new-branch` before the first edit.
 ## 3. Write down how it is now
 
 Run the tests, use the app (`test-app`) and measure it (`performance-report`, side "before"). Do this before any change. Without a "before" there is no proof later.
+
+If the app has a server, accounts, payments or personal data, check it with `owasp-check` too. Its findings go into the list of step 4.
 
 ## 4. Find and rank
 
@@ -50,7 +52,7 @@ Use `test-app` for the main flows, the changed places and the pages beside them,
 
 ## 7. Report
 
-Measure the "after" side, and write the reports with `performance-report` and `change-report`. Look at both pages.
+Measure the "after" side, and write the reports with `performance-report` and `change-report`. Look at both pages. If you used `owasp-check`, update its report: what is fixed, and what is still open.
 
 Then tell the user, in this order: what is better for people, what they should look at or decide, what was not tested, and where the reports are. If something got worse, say it at the top.
 

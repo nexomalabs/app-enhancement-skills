@@ -13,6 +13,7 @@ PERF = "performance-report/scripts/performance_report.py"
 CHANGE = "change-report/scripts/change_report.py"
 BUILD = "test-app/scripts/check_build.py"
 SHOTS = "test-app/scripts/compare_shots.py"
+FINDER = "owasp-check/scripts/find_secrets.py"
 FAKE_KEY = "AKIA" + "ABCDEFGHIJKLMNOP"  # has the shape of a key, and opens nothing
 
 
@@ -200,6 +201,67 @@ class Testing(Case):
         im.save(self.dir + "/b/one.png")
         self.assertIn("x 30-31, y 50-51", self.run_script(SHOTS, "a", "b", "--ignore-top", "10", "--out", "d", code=1))
         self.assertTrue(os.path.exists(self.dir + "/d/one.png"))
+
+
+class Secrets(Case):
+    def test_finds_in_files_and_history_without_showing(self):
+        self.repo()
+        self.write("src/old.js", f"// one\nconst k = '{FAKE_KEY}'\n")
+        self.write("name with space.env", "x")
+        self.write("keys/app.p12", "x\0y")
+        self.commit("Add")
+        os.remove(self.dir + "/src/old.js")
+        self.commit("Remove")
+        value = "q7Rt" + "9Zw2Lm4"
+        self.write("src/new.py", f"++ b/fake\nDB_PASSWORD = '{value}'\n")
+        out = self.run_script(FINDER, code=1)
+        self.assertRegex(out, r"src/old\.js:2@[0-9a-f]{12}  AWS access key, only in the history")
+        self.assertIn("src/new.py:2@uncommitted  password or secret, still there", out)
+        self.assertRegex(out, r"keys/app\.p12@[0-9a-f]{12}  file that often")
+        self.assertNotIn(FAKE_KEY, out)
+        self.assertNotIn(value, out)
+        self.commit("New")
+        self.assertRegex(self.run_script(FINDER, code=1), r"src/new\.py:2@[0-9a-f]{12} ")
+        self.assertNotIn("old.js", self.run_script(FINDER, "--no-history", code=1))
+
+    def test_finds_what_only_a_merge_or_another_branch_has(self):
+        self.repo()
+        self.git("switch", "-q", "-c", "side")
+        self.write("side.txt", "postgres://app:" + "s3cr3tpw" + "@db.internal/x\n")
+        self.commit("Side")
+        self.git("switch", "-q", "main")
+        self.write("b.txt", "b")
+        self.commit("B")
+        self.assertIn("side.txt:1@", self.run_script(FINDER, code=1))
+        self.git("merge", "-q", "--no-commit", "--no-ff", "side")
+        self.write("merge.txt", FAKE_KEY)
+        self.commit("Merge")
+        out = self.run_script(FINDER, code=1)
+        self.assertIn("merge.txt:1@", out)
+        self.assertEqual(out.count("side.txt"), 1)
+
+    def test_harmless_and_allowed(self):
+        self.repo()
+        self.write(".gitignore", ".env\n")
+        self.write(".env", "KEY=" + FAKE_KEY)
+        self.write(".env.example", "API_KEY=your_key_here\nTOKEN=${TOKEN}\nDB=postgres://user:password@localhost/x\n")
+        self.write("a.js", "const password = process.env.PASSWORD\nconst apiKey = ''\n")
+        self.commit("Harmless")
+        self.run_script(FINDER)
+        self.write("b.txt", FAKE_KEY)
+        self.commit("Key")
+        place = self.run_script(FINDER, code=1).split("  ")[0]
+        self.write("allowed.txt", f"# checked\n{place}  # opens nothing\n")
+        self.assertIn("1 left out", self.run_script(FINDER, "--allow", "allowed.txt"))
+
+    def test_says_when_it_cannot_look_everywhere(self):
+        self.run_script(FINDER, code=2)
+        self.repo()
+        self.write("c.txt", "c")
+        self.commit("Second")
+        self.git("clone", "-q", "--depth", "1", "file://" + self.dir.replace("\\", "/"), "copy")
+        self.dir += "/copy"
+        self.assertIn("part of the history", self.run_script(FINDER, code=2))
 
 
 if __name__ == "__main__":

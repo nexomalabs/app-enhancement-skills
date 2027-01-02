@@ -1,8 +1,8 @@
 # App enhancement skills
 
-Five skills for [Claude Code](https://code.claude.com/docs) that improve an app you already have, and prove that it got better.
+Six skills for [Claude Code](https://code.claude.com/docs) that improve an app you already have, and prove that it got better.
 
-You say *"Enhance this app"*. Claude makes a branch of its own, uses and measures the app as it is now, shows you what hurts people most, fixes one thing at a time, tests everything again, and gives you two reports: how fast the app is now compared with before, and what changed in the code.
+You say *"Enhance this app"*. Claude makes a branch of its own, uses and measures the app as it is now, shows you what hurts people most, fixes one thing at a time, tests everything again, and gives you two reports: how fast the app is now compared with before, and what changed in the code. If the app has a server, accounts, payments or personal data, it is also checked against the OWASP Top 10, and you get a security report.
 
 ![Example of a performance report, with made-up numbers](examples/performance-report.png)
 
@@ -12,9 +12,10 @@ You say *"Enhance this app"*. Claude makes a branch of its own, uses and measure
 
 | Skill | What it does | What you get |
 | --- | --- | --- |
-| **enhance-app** | The whole way, from the first look to the handover. Uses the other four. | A better app, one commit for each improvement, both reports |
+| **enhance-app** | The whole way, from the first look to the handover. Uses the other five. | A better app, one commit for each improvement, and the reports |
 | **new-branch** | Puts the work on its own branch before any file changes. Never pushes, and never touches your unfinished work. | A branch such as `enhance/faster-start` |
 | **test-app** | Uses the app like a person: main tasks, large text, small screens, dark mode, no network, first start. Keeps tests away from your live server and shop. | A table of what was tested, the problems, and what was *not* tested |
+| **owasp-check** | Checks the app against the [OWASP Top 10:2025](https://top10.owasp.org/2025/), phone apps also against the OWASP Mobile Top 10, and apps that use AI against the [LLM Top 10](https://genai.owasp.org/top-10-for-llm-applications-2026/). Searches the whole git history for keys. Sends test requests only to a local copy, and changes no code until you have seen the findings. | `security-report.md`, with a result for each category, the findings with their fix, and what was *not* checked |
 | **performance-report** | Measures before and after, several times each, and separates a real change from noise. | `performance-report.html` with charts, and a `.md` version |
 | **change-report** | Explains each commit in plain words, and points out risks: possible keys and passwords, changed permissions, new packages, missing tests. | `change-report.html`, and a `.md` version |
 
@@ -31,12 +32,22 @@ You can use each one alone.
 
 ### As a plugin
 
-In Claude Code, type these two lines.
+**In the terminal**, start `claude` and type these two lines, one after the other.
 
 ```
 /plugin marketplace add nexomalabs/app-enhancement-skills
 /plugin install app-enhancement@app-enhancement-skills
 ```
+
+**In VS Code**, the panel does not take these long commands. Use the window instead:
+
+1. Type only `/plugin` in the Claude Code panel and press Enter. The window **Manage Plugins** opens.
+2. Open the tab **Marketplaces**.
+3. Type `nexomalabs/app-enhancement-skills` into the field and click **Add**. `app-enhancement-skills` then appears in the list below.
+4. Open the tab **Plugins**, find `app-enhancement` and install it.
+5. Start a new chat, so that the skills are loaded.
+
+To get a newer version later, click the round arrow beside `app-enhancement-skills` in the tab **Marketplaces**. The bin removes the marketplace.
 
 The skills are then called `/app-enhancement:enhance-app`, `/app-enhancement:test-app` and so on.
 
@@ -60,6 +71,8 @@ Open Claude Code in the folder of your app, and say what you want. Claude choose
 | --- | --- |
 | Everything | "Enhance this app. What matters most is that it opens fast." |
 | Only tests | "Test the app on the Android emulator, also with the largest text size." |
+| Only security | "Check this app against the OWASP Top 10." |
+| Only leaked keys | "Search this project and its git history for keys and passwords." |
 | Only speed | "How fast does the app start? Make a performance report." |
 | A comparison | "Compare the speed of this branch with main." |
 | Only the code report | "Write a change report for this branch." |
@@ -69,13 +82,78 @@ Open Claude Code in the folder of your app, and say what you want. Claude choose
 
 1. Claude reads your project and may ask you one or two questions.
 2. It makes a branch. Your own branch stays as it is.
-3. It tests and measures the app **before** changing anything.
+3. It tests and measures the app **before** changing anything, and checks it against the OWASP Top 10 if it has a server, accounts, payments or personal data.
 4. It shows you a ranked list. You choose where it is your decision, such as prices, design or removed features.
 5. It fixes one thing at a time, and checks each one in the running app.
-6. It tests and measures again, and writes the reports into `enhancement-reports/`.
+6. It tests and measures again, and writes the reports into `enhancement-reports/`. The security report then says what is fixed and what is still open.
 7. It tells you what is better, what to look at, and what was not tested. Nothing is pushed, merged or installed on your phone without your yes.
 
 To see everything that was changed: `git diff main...enhance/faster-start`. To go back: `git switch main`.
+
+## The security check
+
+`owasp-check` reads the code, the settings and the packages of your app, and gives a result for every category of the lists below.
+
+### Which lists it follows
+
+| List | Edition | Used for |
+| --- | --- | --- |
+| [OWASP Top 10](https://top10.owasp.org/2025/) | 2025 | Every app, and the server behind a phone app |
+| [OWASP Mobile Top 10](https://owasp.org/projects/mobile-top-10) | 2024 | Phone apps |
+| [OWASP Top 10 for LLM Applications](https://genai.owasp.org/top-10-for-llm-applications-2026/) | 2026 | Apps that send text to an AI model |
+
+The names and the order of the categories are OWASP's. The points to look for in each one are our own practical selection, not OWASP's text. This project is not made, checked or approved by OWASP.
+
+| OWASP Top 10:2025 | The question |
+| --- | --- |
+| A01 Broken Access Control | Can I see or change what is not mine? |
+| A02 Security Misconfiguration | Is something open that should be closed? |
+| A03 Software Supply Chain Failures | Can I trust what the app is built from? |
+| A04 Cryptographic Failures | Can secrets or personal data be read? |
+| A05 Injection | Can input become a command? |
+| A06 Insecure Design | Is a rule missing that no code could repair? |
+| A07 Authentication Failures | Can I become somebody else? |
+| A08 Software or Data Integrity Failures | Does it trust data or updates without checking them? |
+| A09 Security Logging and Alerting Failures | Would anybody notice an attack? |
+| A10 Mishandling of Exceptional Conditions | What happens when something fails? |
+
+The points for each category are in [owasp-top-10.md](skills/owasp-check/references/owasp-top-10.md), [mobile-top-10.md](skills/owasp-check/references/mobile-top-10.md) and [llm-top-10.md](skills/owasp-check/references/llm-top-10.md).
+
+### How it works
+
+1. It writes down what is worth protecting, who uses the app, and where data comes in.
+2. It goes through all categories, and searches the files and the git history for keys.
+3. It follows each suspicion through the code, and shows it on a local copy where that is safe.
+4. It rates what is left as critical, high, medium or low, by what can really happen in your app.
+5. It writes the report and tells you the worst finding first.
+6. It fixes the holes only if you want that: on a branch, one at a time, each with a test.
+
+Each category gets one of five results: *problem found*, *suspected*, *nothing found*, *not checked* or *does not apply*.
+
+### The rules it is given
+
+- Check only apps that you own or may test.
+- Send test requests only to a copy on your computer, with made-up data. A live server needs your yes each time.
+- Never show the value of a key or password.
+- Change no code before you have seen the findings.
+- Never call an app "secure" or "OWASP compliant".
+
+These are instructions to Claude, not a technical lock.
+
+### The search for keys
+
+[find_secrets.py](skills/owasp-check/scripts/find_secrets.py) looks through your files and the whole git history, with all branches, and also finds keys that were removed again. It prints the place and the kind, never the value:
+
+```
+src/config.js:12@3f2a9c81d0e4  AWS access key, only in the history
+```
+
+- **It knows** private keys, keys for AWS, GitHub, GitLab, npm, Slack, Stripe, SendGrid, Google, Supabase and AI services, passwords inside addresses, and common ways of writing a password in code. It also names files that often hold secrets, such as `.env` or `.p12`.
+- **It leaves out** files that git ignores, the content of binary files, and submodules.
+- **When it ends**, the exit code is 0 for nothing found, 1 for something to look at, and 2 when it could not look everywhere.
+- **Checked and harmless?** Put the place into a text file, one per line, with the reason after ` #`, and use `--allow allowed.txt`.
+
+A real key must be replaced at its service. Removing it from the code is not enough.
 
 ## Always work on a new branch
 
@@ -115,6 +193,8 @@ The hook sees Claude's editing tools. It does not see files that are changed by 
 
 The reports are ordinary files on your computer. They load nothing from the internet. They contain file names and commit titles from your project, so look through them before you publish them.
 
+**Security.** Start with "Result", then the findings, worst first. *Confirmed* means that the way to the hole was followed in the code or shown on a local copy; *suspected* means that somebody must still look. *Nothing found* does not mean safe. The report explains how to attack your app, so keep it private until the holes are closed.
+
 ## Use the scripts without Claude
 
 ```bash
@@ -123,24 +203,43 @@ python3 skills/performance-report/scripts/measure.py perf.json --metric "Build" 
 python3 skills/performance-report/scripts/measure.py perf.json --metric "Build" --side after --runs 5 -- npm run build
 python3 skills/performance-report/scripts/performance_report.py perf.json
 
+# keys and passwords in the files and the whole git history (prints places, never values)
+python3 skills/owasp-check/scripts/find_secrets.py
+
 # what changed since main
 python3 skills/change-report/scripts/change_report.py --base main
 ```
 
-Each script explains itself with `--help`. `performance_report.py --fail-on-worse` ends with an error when something got slower, which is useful in CI.
+Each script explains itself with `--help`. `performance_report.py --fail-on-worse` ends with an error when something got slower, which is useful in CI. So does `find_secrets.py` when it finds something. In CI it needs the full history (`fetch-depth: 0` in GitHub Actions).
 
 ## Good to know
 
 - The mobile steps come from work on a real Expo / React Native app. The steps for web and other kinds of apps are general guidance, and have been used less.
 - A simulator shows whether something changed, but not how fast a real phone is.
 - The skills lower the chance of mistakes, but do not remove it. Read the changes before you merge them.
+- The OWASP check is new, and has not been tried on a real app yet.
+- It is a careful reading by Claude, not a certificate or a professional penetration test. It can miss things and be wrong, and the search knows only common kinds of keys. Finding nothing is not proof.
 - A full run takes time and uses your Claude plan. For a first try, ask for one thing, such as "test the start of the app".
+
+## What is new
+
+### 1.1.0
+
+- New skill **owasp-check**, with the OWASP Top 10:2025, the Mobile Top 10 (2024) and the LLM Top 10 (2026).
+- New script `find_secrets.py`, which searches the files and the whole git history for keys and passwords.
+- New `security-report.md`, with a result for each category.
+- **enhance-app** now includes the security check when the app has a server, accounts, payments or personal data.
+- Four new automatic tests for the search.
+
+### 1.0.0
+
+- The first five skills: enhance-app, new-branch, test-app, performance-report and change-report.
 
 ## What is in here
 
 ```
 .claude-plugin/     makes the repository installable as a plugin
-skills/             the five skills, each with its own scripts
+skills/             the six skills, with their scripts and reference lists
 examples/           example reports of a made-up app, and the files they were made from
 tests/              automatic tests for the scripts
 ```
