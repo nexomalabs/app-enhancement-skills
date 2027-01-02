@@ -298,3 +298,7 @@ tests/              automatic tests for the scripts
 ```
 
 After changing a script, run `python3 -m unittest discover tests`.
+
+## License
+
+[MIT](LICENSE), © 2027 Nexoma Labs. You may use, change and share the skills, also in paid work, as long as the copyright and license text stays with them.
